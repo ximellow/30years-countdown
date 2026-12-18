@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f7f5">
+<title>30 YEARS IN THE FUTURE COUNTDOWN</title>
+<style>
+:root{--bg:#f7f7f5;--fg:#171717;--muted:#777;--line:#deded9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Arial,Helvetica,sans-serif;font-weight:400}
+main{width:min(920px,calc(100% - 48px));margin:0 auto;padding:34px 0 24px}
+header{font-size:11px;letter-spacing:.13em;font-weight:600;padding-bottom:15px;border-bottom:1px solid var(--fg)}
+.hero{padding:64px 0 46px}
+h1{font-size:clamp(25px,4.2vw,48px);line-height:1.05;letter-spacing:-.055em;font-weight:500;margin:0;max-width:680px}
+.next{margin-top:58px;padding:22px 0 25px;border-top:1px solid var(--fg);border-bottom:1px solid var(--fg)}
+.event-date{font-size:12px;color:var(--muted);margin-bottom:10px}
+.event-name{font-size:clamp(24px,4vw,38px);letter-spacing:-.04em;margin:0 0 28px;font-weight:500}
+.timer{display:flex;gap:clamp(15px,4vw,42px);font-variant-numeric:tabular-nums}
+.unit{min-width:0}.value{font-size:clamp(31px,6vw,58px);letter-spacing:-.06em;line-height:1;font-weight:400}.label{font-size:9px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-top:9px}
+.list-head{display:flex;align-items:center;justify-content:space-between;margin:58px 0 15px;gap:20px}
+h2{font-size:16px;font-weight:500;margin:0;letter-spacing:-.02em}
+select{font:inherit;font-size:12px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:7px 22px 7px 3px;color:var(--fg)}
+.events{border-top:1px solid var(--fg)}
+.event{display:grid;grid-template-columns:94px 1fr auto;gap:18px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.date{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.name{font-size:13px}.remaining{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+footer{border-top:1px solid var(--fg);margin-top:60px;padding-top:13px;text-align:right;font-size:10px;color:var(--muted)}
+@media(max-width:520px){main{width:calc(100% - 32px);padding-top:24px}.hero{padding:52px 0 35px}.next{margin-top:42px}.event{grid-template-columns:75px 1fr auto;gap:10px}.remaining{font-size:10px}.timer{gap:16px}}
+</style>
+</head>
+<body>
+<main>
+<header>30 YEARS IN THE FUTURE COUNTDOWN</header>
+<section class="hero"><h1>30 YEARS IN THE FUTURE COUNTDOWN</h1></section>
+<section class="next" aria-live="off">
+  <div class="event-date" id="nextDate">—</div>
+  <h2 class="event-name" id="nextName">—</h2>
+  <div class="timer">
+    <div class="unit"><div class="value" id="days">—</div><div class="label">Days</div></div>
+    <div class="unit"><div class="value" id="hours">—</div><div class="label">Hours</div></div>
+    <div class="unit"><div class="value" id="minutes">—</div><div class="label">Minutes</div></div>
+    <div class="unit"><div class="value" id="seconds">—</div><div class="label">Seconds</div></div>
+  </div>
+</section>
+<div class="list-head"><h2>Upcoming events</h2><select id="year" aria-label="Select year"></select></div>
+<section class="events" id="events"></section>
+<footer>Made by canxinc.</footer>
+</main>
+<script>
+const pad=n=>String(n).padStart(2,'0');
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),day=(h+l-7*m+114)%31+1;return new Date(y,mo-1,day)}
+function nthSunday(y,m,n){const first=new Date(y,m-1,1);return new Date(y,m-1,1+(7-first.getDay())%7+7*(n-1))}
+function eventsFor(y){const e=easter(y),d=(name,date)=>({name,date:new Date(date.getFullYear(),date.getMonth(),date.getDate())}),fixed=(name,m,day)=>d(name,new Date(y,m-1,day));return [fixed('New Year’s Day',1,1),fixed('Valentine’s Day',2,14),d('Carnival Thursday',new Date(y,e.getMonth(),e.getDate()-52)),d('Rose Monday',new Date(y,e.getMonth(),e.getDate()-48)),d('Good Friday',new Date(y,e.getMonth(),e.getDate()-2)),d('Easter Sunday',e),d('Easter Monday',new Date(y,e.getMonth(),e.getDate()+1)),fixed('Labour Day',5,1),d('Mother’s Day',nthSunday(y,5,2)),d('Ascension Day',new Date(y,e.getMonth(),e.getDate()+39)),d('Whit Sunday',new Date(y,e.getMonth(),e.getDate()+49)),d('Whit Monday',new Date(y,e.getMonth(),e.getDate()+50)),d('Corpus Christi',new Date(y,e.getMonth(),e.getDate()+60)),fixed('German Unity Day',10,3),fixed('Halloween',10,31),fixed('St. Nicholas Day',12,6),fixed('Christmas Eve',12,24),fixed('Christmas Day',12,25),fixed('Boxing Day',12,26),fixed('New Year’s Eve',12,31)].sort((a,b)=>a.date-b.date)}
+const now=new Date(),start=now.getFullYear(),select=document.getElementById('year');
+for(let y=start;y<=start+30;y++){const o=document.createElement('option');o.value=y;o.textContent=y;select.append(o)}
+const dateFmt=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function render(){const current=new Date();let all=[];for(let y=current.getFullYear();y<=current.getFullYear()+30;y++)all.push(...eventsFor(y));all=all.filter(x=>x.date.getTime()+86400000>current.getTime()).sort((a,b)=>a.date-b.date);const next=all[0];if(next){const target=new Date(next.date);target.setDate(target.getDate()+1);const ms=Math.max(0,target-current);document.getElementById('nextDate').textContent=dateFmt.format(next.date);document.getElementById('nextName').textContent=next.name;document.getElementById('days').textContent=Math.floor(ms/86400000);document.getElementById('hours').textContent=pad(Math.floor(ms/3600000)%24);document.getElementById('minutes').textContent=pad(Math.floor(ms/60000)%60);document.getElementById('seconds').textContent=pad(Math.floor(ms/1000)%60)}
+const y=Number(select.value);const today=new Date(current.getFullYear(),current.getMonth(),current.getDate());document.getElementById('events').innerHTML=eventsFor(y).map(x=>{const delta=Math.round((x.date-today)/86400000);const label=delta<0?'Passed':delta===0?'Today':`${delta} days`;return `<div class="event"><div class="date">${pad(x.date.getDate())}.${pad(x.date.getMonth()+1)}.${y}</div><div class="name">${x.name}</div><div class="remaining">${label}</div></div>`}).join('')}
+select.addEventListener('change',render);render();setInterval(render,1000);
+</script>
+</body>
+</html>
